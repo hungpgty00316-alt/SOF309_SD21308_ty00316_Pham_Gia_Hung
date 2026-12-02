@@ -7,6 +7,7 @@ import org.example.controllers.DangKyServletTestHarness;
 import org.example.utils.RateLimitUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -31,6 +32,8 @@ import static org.mockito.Mockito.*;
  * CÒN LẠI ở trạng thái không hợp lệ/đã bị khoá rate-limit để servlet dừng lại TRƯỚC khi gọi
  * AccountDAO (tránh phụ thuộc DB trong unit test).
  */
+// Kiểm tra logic đăng ký bằng request và response giả lập. Regression chạy cả các ca dữ liệu biên từ @CsvSource.
+@Tag("regression")
 class DangKyServletTest {
 
     private static final AtomicInteger IP_COUNTER = new AtomicInteger(1);
@@ -39,6 +42,7 @@ class DangKyServletTest {
     private HttpServletRequest request;
     private HttpServletResponse response;
 
+    // Chuẩn bị servlet và request/response giả lập trước mỗi ca kiểm thử.
     @BeforeEach
     void setUp() {
         servlet = new DangKyServletTestHarness();
@@ -58,6 +62,7 @@ class DangKyServletTest {
         when(request.getRemoteAddr()).thenReturn(fakeIp);
     }
 
+    // Lấy thông báo lỗi mà servlet đưa vào thuộc tính "loi" để kiểm tra kết quả.
     private String captureLoi() {
         ArgumentCaptor<String> captor = ArgumentCaptor.forClass(String.class);
         verify(request, atLeastOnce()).setAttribute(eq("loi"), captor.capture());
@@ -72,6 +77,8 @@ class DangKyServletTest {
     // ======================================================================
     @ParameterizedTest(name = "[{index}] password=\"{0}\" -> chứa \"{1}\"")
     @DisplayName("TC_REG_02..06: Biên độ dài/khoảng trắng của mật khẩu")
+    // Mỗi dòng là một ca riêng, gồm mật khẩu và đoạn thông báo lỗi mong đợi.
+    // Mật khẩu 8 hoặc 16 ký tự hợp lệ sẽ đi tiếp đến bước kiểm tra username.
     @CsvSource({
             "'',trống",
             "'       ',trống",
@@ -82,6 +89,7 @@ class DangKyServletTest {
             "'1234 678',khoảng trắng"
     })
     void testPasswordBoundary(String password, String expectedSubstring) {
+        // Chuẩn bị dữ liệu form cho ca hiện tại.
         when(request.getParameter("username")).thenReturn("ab");
         when(request.getParameter("password")).thenReturn(password);
         when(request.getParameter("confirm_password")).thenReturn(password);
@@ -89,6 +97,7 @@ class DangKyServletTest {
         when(request.getParameter("phone")).thenReturn("0901234567");
         when(request.getParameter("email")).thenReturn("boundary@example.com");
 
+        // Gọi doPost và kiểm tra thông báo trả về cho ca hiện tại.
         assertDoesNotThrowAndForward(() -> servlet.callDoPost(request, response));
 
         String loi = captureLoi();
@@ -96,6 +105,7 @@ class DangKyServletTest {
                 "Mong đợi thông báo chứa \"" + expectedSubstring + "\" nhưng thực tế là: " + loi);
     }
 
+    // TC_REG_06b kiểm tra thông báo khi hai ô mật khẩu có giá trị khác nhau.
     @Test
     @DisplayName("TC_REG_06b: Mật khẩu và xác nhận mật khẩu không khớp")
     void testPasswordConfirmMismatch() throws Exception {
@@ -119,6 +129,8 @@ class DangKyServletTest {
     // ======================================================================
     @ParameterizedTest(name = "[{index}] username=\"{0}\" -> chứa \"{1}\"")
     @DisplayName("TC_REG_07..08: Biên độ dài/ký tự hợp lệ của username")
+    // Mỗi dòng là một ca riêng, gồm username và đoạn thông báo lỗi mong đợi.
+    // Thông báo "quá nhiều lần" cho thấy username đã qua bước kiểm tra định dạng.
     @CsvSource({
             "ab,3–30 ký tự",
             "abc,quá nhiều lần",

@@ -1,6 +1,7 @@
 package com.poly.sof309.controllers;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -11,8 +12,11 @@ import static org.junit.jupiter.api.Assertions.*;
  * dựa theo bộ Test Case đã thiết kế ở Y2 (trong file docs/TEST_CASES.md).
  * =========================================================================
  */
+// Regression cũng chạy các ca unit test mẫu trong lớp này.
+@Tag("regression")
 public class SampleControllerTest {
 
+    // Ca mẫu gọi hàm authenticate nội bộ với thông tin hợp lệ.
     @Test
     @DisplayName("TC_AUTH_01: Kiểm tra đăng nhập với thông tin hợp lệ")
     public void testLoginSuccess() {
@@ -24,6 +28,7 @@ public class SampleControllerTest {
         assertTrue(isValidUser, "Đăng nhập phải thành công với tài khoản đúng");
     }
 
+    // Ca mẫu truyền mật khẩu rỗng và kiểm tra hàm authenticate trả về false.
     @Test
     @DisplayName("TC_AUTH_02: Kiểm tra đăng nhập thất bại khi để trống mật khẩu")
     public void testLoginEmptyPassword() {

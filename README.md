@@ -32,6 +32,46 @@ flowchart LR
 
 ---
 
+### Chạy Selenium POM (Tuần 3)
+
+Khởi động web local với cơ sở dữ liệu thử nghiệm đã nạp dữ liệu từ [seed-demo.sql](docs/seed-demo.sql). Dùng Chrome và ChromeDriver cùng phiên bản chính. Selenium Manager có thể tự tìm ChromeDriver khi có Internet.
+
+```powershell
+mvn test '-Dui.enabled=true' '-Dui.baseUrl=http://localhost:8080'
+```
+
+Thêm `'-Dui.headless=true'` nếu muốn chạy Chrome ẩn hoặc `'-Dwebdriver.chrome.driver=C:/path/to/chromedriver.exe'` nếu đã tải driver. Có thể đổi tài khoản mẫu qua `ui.customer`, `ui.shop`, `ui.password` và danh mục qua `ui.category`. Bài CRUD tạo một sản phẩm với tên riêng rồi chuyển sản phẩm đó vào thùng rác, vì vậy hãy chạy trên dữ liệu thử nghiệm.
+
+`mvn test` chạy unit test theo mặc định. Xem báo cáo từng ca trong `target/surefire-reports/`.
+
+Kết quả ngày 01/12/2026 trên Tomcat local và Chrome headless: **27 Pass**, gồm 24 unit test và 3 test Selenium (đăng nhập, mật khẩu xác nhận không khớp, thêm/xóa sản phẩm).
+
+### Smoke và Regression Test Suite
+
+Khởi động web và nạp dữ liệu mẫu như hướng dẫn trên. Trong PowerShell, chạy suite cần kiểm tra.
+
+```powershell
+mvn test '-Dgroups=smoke' '-Dui.enabled=true' '-Dui.baseUrl=http://localhost:8080'
+mvn test '-Dgroups=regression' '-Dui.enabled=true' '-Dui.baseUrl=http://localhost:8080'
+```
+
+- **Smoke** chạy 3 ca Selenium về đăng nhập thành công, mật khẩu xác nhận không khớp và thêm/xóa sản phẩm.
+- **Regression** chạy lại cả 3 ca Smoke, thêm ca Selenium đăng nhập sai mật khẩu và chạy 24 unit test. Phạm vi tự động hóa hiện tại là 28 lượt kiểm thử. Danh sách kịch bản đầy đủ nằm trong [TEST_CASES.md](docs/TEST_CASES.md).
+
+### Chạy TestNG (Tuần 4)
+
+Khởi động Tomcat local và dùng CSDL có dữ liệu mẫu. Profile đọc `testng.xml` để chạy các ca giao diện của tuần 4.
+
+```powershell
+mvn -Pselenium-ui test '-Dui.baseUrl=http://localhost:8080'
+```
+
+Trong IntelliJ, chọn **Maven → Profiles → selenium-ui** rồi chạy **Lifecycle → test**. Trên CI, chạy cùng hai profile bằng `-Pselenium-ui,ci-selenium` để bật Headless.
+
+Thêm `'-Dgroups=smoke'` để chỉ chạy nhóm Smoke. Nhóm `regression` chạy cả các luồng Smoke.
+
+Xem kết quả trong `target/testng-reports/`. Ảnh được tạo trong `screenshots/` khi một ca Selenium thất bại và phiên Chrome còn hoạt động. Suite dùng tài khoản demo và tạo rồi xóa mềm sản phẩm thử nghiệm.
+
 ## 🚀 PHẦN III. HƯỚNG DẪN 5 BƯỚC TÍCH HỢP WEB CÓ SẴN VÀO REPO
 
 ### 🔹 Bước 1: Khởi tạo Repo cá nhân từ Template
