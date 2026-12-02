@@ -1,6 +1,7 @@
 package com.poly.sof309.controllers;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -11,6 +12,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * dựa theo bộ Test Case đã thiết kế ở Y2 (trong file docs/TEST_CASES.md).
  * =========================================================================
  */
+// Regression cũng chạy các ca unit test mẫu trong lớp này.
+@Tag("regression")
 public class SampleControllerTest {
 
     @Test

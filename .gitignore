@@ -16,6 +16,7 @@ Thumbs.db
 
 # Java / Maven / Gradle
 target/
+/screenshots/
 build/
 bin/
 *.class

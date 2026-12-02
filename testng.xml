@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="POB Selenium" parallel="none">
+    <listeners>
+        <listener class-name="com.poly.sof309.ui.tests.ScreenshotOnFailure"/>
+    </listeners>
+    <test name="Smoke và Regression">
+        <classes>
+            <class name="com.poly.sof309.ui.tests.TestNgLoginScenarios"/>
+            <class name="com.poly.sof309.ui.tests.TestNgProductScenarios"/>
+        </classes>
+    </test>
+</suite>

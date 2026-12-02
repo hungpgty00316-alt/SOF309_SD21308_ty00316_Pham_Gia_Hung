@@ -7,6 +7,7 @@ import org.example.controllers.DangKyServletTestHarness;
 import org.example.utils.RateLimitUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -31,6 +32,8 @@ import static org.mockito.Mockito.*;
  * CÒN LẠI ở trạng thái không hợp lệ/đã bị khoá rate-limit để servlet dừng lại TRƯỚC khi gọi
  * AccountDAO (tránh phụ thuộc DB trong unit test).
  */
+// Kiểm tra logic đăng ký bằng request và response giả lập. Regression chạy cả các ca dữ liệu biên từ @CsvSource.
+@Tag("regression")
 class DangKyServletTest {
 
     private static final AtomicInteger IP_COUNTER = new AtomicInteger(1);

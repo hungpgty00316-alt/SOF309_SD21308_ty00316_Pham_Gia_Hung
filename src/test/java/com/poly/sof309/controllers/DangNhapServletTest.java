@@ -7,6 +7,7 @@ import org.example.controllers.DangNhapServletTestHarness;
 import org.example.utils.RateLimitUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.atomic.AtomicInteger;
@@ -24,6 +25,8 @@ import static org.mockito.Mockito.*;
  *    nhớ (không DB), nên ta có thể "khoá trước" 1 key bất kỳ rồi gọi servlet để xác nhận servlet
  *    dừng lại đúng ở cổng rate-limit, KHÔNG đi tiếp tới AccountDAO.DangNhap(...) (vốn cần DB).
  */
+// Kiểm tra phản hồi của servlet đăng nhập và giới hạn số lần thử bằng request giả lập.
+@Tag("regression")
 class DangNhapServletTest {
 
     private static final AtomicInteger IP_COUNTER = new AtomicInteger(1000);

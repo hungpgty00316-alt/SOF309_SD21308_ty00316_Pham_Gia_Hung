@@ -1,54 +1,35 @@
 package com.poly.sof309.ui.tests;
 
 import com.poly.sof309.ui.pages.LoginPage;
-import org.junit.jupiter.api.*;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
-import java.time.Duration;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
-/**
- * =========================================================================
- * [Y4] KỊCH BẢN CHẠY SELENIUM TEST TRÊN TRÌNH DUYỆT THỰC TẾ
- * Hỗ trợ cả chế độ có giao diện (Local) và chế độ Headless (GitHub Actions).
- * =========================================================================
- */
-public class LoginTest {
-    private WebDriver driver;
-    private LoginPage loginPage;
-    private final String BASE_URL = "http://localhost:8080/login"; // URL web của sinh viên
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-    @BeforeEach
-    public void setUp() {
-        ChromeOptions options = new ChromeOptions();
-        // Kiểm tra nếu đang chạy trên CI/CD GitHub Actions thì tự bật Headless
-        if (Boolean.parseBoolean(System.getenv("CI"))) {
-            options.addArguments("--headless=new");
-            options.addArguments("--no-sandbox");
-            options.addArguments("--disable-dev-shm-usage");
-        }
-        
-        driver = new ChromeDriver(options);
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
-        driver.manage().window().maximize();
-        loginPage = new LoginPage(driver);
-    }
+// Chỉ mở Chrome khi bật ui.enabled. Cả lớp thuộc Regression, còn @Tag("smoke") chọn riêng ca đăng nhập thành công.
+@EnabledIfSystemProperty(named = "ui.enabled", matches = "true")
+@Tag("regression")
+public class LoginTest extends ChromeUiTest {
+    @Tag("smoke")
+    @Test
+    void logsInAsCustomer() {
+        driver.get(url("/dangnhap"));
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.login(System.getProperty("ui.customer", "pob_demo_user"),
+                System.getProperty("ui.password", "PobDemo@2026"));
 
-    @AfterEach
-    public void tearDown() {
-        if (driver != null) {
-            driver.quit();
-        }
+        // Kiểm tra khách hàng được chuyển đến đúng trang sau khi đăng nhập.
+        assertTrue(loginPage.waitForRedirect(url("/user/home")));
     }
 
     @Test
-    @DisplayName("Test giao diện đăng nhập thành công")
-    @Disabled("Bỏ comment @Disabled khi đã khởi động web ở local để chạy thật")
-    public void testLoginSuccessUI() {
-        driver.get(BASE_URL);
-        loginPage.login("admin", "123");
-        Assertions.assertTrue(driver.getCurrentUrl().contains("/home") || driver.getCurrentUrl().contains("/dashboard"),
-                "Sau khi đăng nhập thành công phải chuyển về trang chủ");
+    void rejectsIncorrectPassword() {
+        driver.get(url("/dangnhap"));
+        LoginPage loginPage = new LoginPage(driver);
+        // Dùng mật khẩu sai nhưng đúng độ dài để form gửi yêu cầu đến máy chủ.
+        loginPage.login(System.getProperty("ui.customer", "pob_demo_user"), "WrongPass@2026");
+
+        assertTrue(loginPage.getErrorMessage().contains("Tên đăng nhập hoặc mật khẩu không đúng"));
     }
 }
-
