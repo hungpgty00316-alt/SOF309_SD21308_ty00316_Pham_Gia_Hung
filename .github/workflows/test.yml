@@ -16,7 +16,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Cài Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -27,7 +27,100 @@ jobs:
 
       - name: Lưu báo cáo JUnit
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: junit-reports
           path: target/surefire-reports/
+
+  selenium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v6
+
+      - name: Cài Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Cài Chrome và ChromeDriver
+        id: chrome
+        uses: browser-actions/setup-chrome@v2
+        with:
+          chrome-version: stable
+          install-chromedriver: true
+          install-dependencies: true
+
+      - name: Đóng gói ứng dụng
+        run: mvn -B -DskipTests package
+
+      - name: Khởi động SQL Server, nạp dữ liệu mẫu và mở Tomcat
+        shell: bash
+        run: |
+          export MSSQL_SA_PASSWORD="Aa1!$(openssl rand -hex 16)"
+          echo "::add-mask::$MSSQL_SA_PASSWORD"
+          docker network create pob-ci
+          docker run -d --name pob-db --network pob-ci \
+            -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e MSSQL_SA_PASSWORD \
+            mcr.microsoft.com/mssql/server:2022-latest
+
+          sqlcmd() {
+            docker exec -i -e SQLCMDPASSWORD="$MSSQL_SA_PASSWORD" pob-db \
+              /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -l 3 "$@"
+          }
+
+          database_ready=false
+          for attempt in {1..30}; do
+            if sqlcmd -Q 'SELECT 1' >/dev/null 2>&1; then
+              database_ready=true
+              break
+            fi
+            sleep 2
+          done
+          if [[ "$database_ready" != true ]]; then
+            docker logs pob-db
+            exit 1
+          fi
+
+          # database.md chứa T-SQL thuần. Chạy bootstrap trên container mới của job.
+          sqlcmd -f 65001 < docs/database.md
+          sqlcmd -f 65001 < docs/seed-demo.sql
+
+          export DB_PASSWORD="$MSSQL_SA_PASSWORD"
+          docker run -d --name pob-web --network pob-ci -p 127.0.0.1:8080:8080 \
+            -e 'DB_URL=jdbc:sqlserver://pob-db:1433;databaseName=POB;encrypt=true;trustServerCertificate=true;loginTimeout=5;' \
+            -e DB_USER=sa -e DB_PASSWORD \
+            --mount "type=bind,source=$PWD/target/ROOT.war,target=/usr/local/tomcat/webapps/ROOT.war,readonly" \
+            tomcat:10.1-jdk17-temurin
+
+          for attempt in {1..30}; do
+            if curl --fail --silent --max-time 3 http://127.0.0.1:8080/dangnhap >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs pob-web
+          exit 1
+
+      - name: Chạy Selenium/TestNG trên Chrome Headless
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          CHROMEDRIVER_PATH: ${{ steps.chrome.outputs.chromedriver-path }}
+        run: |
+          mvn -B -Pselenium-ui,ci-selenium test \
+            -Dui.baseUrl=http://127.0.0.1:8080 \
+            "-Dui.chromeBinary=$CHROME_PATH" \
+            "-Dwebdriver.chrome.driver=$CHROMEDRIVER_PATH"
+
+      - name: Lưu báo cáo TestNG và ảnh lỗi
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: selenium-testng-reports
+          if-no-files-found: ignore
+          path: |
+            target/testng-reports/
+            screenshots/*.png

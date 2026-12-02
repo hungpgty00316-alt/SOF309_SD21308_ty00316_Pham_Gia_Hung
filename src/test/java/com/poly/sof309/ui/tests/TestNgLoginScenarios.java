@@ -18,6 +18,7 @@ public class TestNgLoginScenarios extends TestNgBrowser {
         driver.get(UiBrowser.url("/dangnhap"));
     }
 
+    // Mỗi dòng dữ liệu chạy một ca đăng nhập cho loại tài khoản và đường dẫn đích tương ứng.
     @DataProvider(name = "loginAccounts")
     public Object[][] loginAccounts() {
         // TestNG ghi tham số vào báo cáo, nên chỉ truyền loại tài khoản và URL mong đợi.
@@ -38,6 +39,7 @@ public class TestNgLoginScenarios extends TestNgBrowser {
         assertTrue(login.waitForRedirect(UiBrowser.url(expectedPath)));
     }
 
+    // Ca TestNG gửi mật khẩu sai và đọc thông báo lỗi trên trang đăng nhập.
     @Test(groups = "regression")
     public void rejectsIncorrectPassword() {
         LoginPage login = new LoginPage(driver);

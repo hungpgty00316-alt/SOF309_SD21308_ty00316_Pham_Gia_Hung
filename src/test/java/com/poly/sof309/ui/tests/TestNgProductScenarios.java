@@ -25,11 +25,13 @@ public class TestNgProductScenarios extends TestNgBrowser {
         products = new CrudPage(driver);
     }
 
+    // Ca kiểm tra trang danh sách sản phẩm mở được.
     @Test(groups = {"smoke", "regression"})
     public void opensProductList() {
         assertTrue(products.isProductListAvailable());
     }
 
+    // Ca chạy sau khi mở được danh sách, kiểm tra sản phẩm mới xuất hiện và có thông báo thành công.
     @Test(groups = "regression", dependsOnMethods = "opensProductList")
     public void createsProduct() {
         String name = "TestNG " + UUID.randomUUID();

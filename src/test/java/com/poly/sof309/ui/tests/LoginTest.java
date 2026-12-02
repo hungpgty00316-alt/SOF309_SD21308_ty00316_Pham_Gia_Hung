@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("regression")
 public class LoginTest extends ChromeUiTest {
     @Tag("smoke")
+    // Ca Selenium đăng nhập bằng tài khoản khách và đợi chuyển đến /user/home.
     @Test
     void logsInAsCustomer() {
         driver.get(url("/dangnhap"));
@@ -23,6 +24,7 @@ public class LoginTest extends ChromeUiTest {
         assertTrue(loginPage.waitForRedirect(url("/user/home")));
     }
 
+    // Ca Selenium gửi mật khẩu sai và kiểm tra thông báo trên form đăng nhập.
     @Test
     void rejectsIncorrectPassword() {
         driver.get(url("/dangnhap"));

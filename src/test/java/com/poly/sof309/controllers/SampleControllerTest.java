@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @Tag("regression")
 public class SampleControllerTest {
 
+    // Ca mẫu gọi hàm authenticate nội bộ với thông tin hợp lệ.
     @Test
     @DisplayName("TC_AUTH_01: Kiểm tra đăng nhập với thông tin hợp lệ")
     public void testLoginSuccess() {
@@ -27,6 +28,7 @@ public class SampleControllerTest {
         assertTrue(isValidUser, "Đăng nhập phải thành công với tài khoản đúng");
     }
 
+    // Ca mẫu truyền mật khẩu rỗng và kiểm tra hàm authenticate trả về false.
     @Test
     @DisplayName("TC_AUTH_02: Kiểm tra đăng nhập thất bại khi để trống mật khẩu")
     public void testLoginEmptyPassword() {

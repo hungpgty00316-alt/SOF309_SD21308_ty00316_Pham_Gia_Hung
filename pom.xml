@@ -206,9 +206,10 @@
     </build>
     <profiles>
         <profile>
-            <id>testng-ui</id>
+            <id>selenium-ui</id>
             <properties>
                 <ui.testng.reports>${project.build.directory}/testng-reports</ui.testng.reports>
+                <ui.headless>false</ui.headless>
             </properties>
             <build>
                 <plugins>
@@ -223,6 +224,9 @@
                             </dependency>
                         </dependencies>
                         <configuration>
+                            <systemPropertyVariables>
+                                <ui.headless>${ui.headless}</ui.headless>
+                            </systemPropertyVariables>
                             <suiteXmlFiles>
                                 <suiteXmlFile>testng.xml</suiteXmlFile>
                             </suiteXmlFiles>
@@ -231,6 +235,12 @@
                     </plugin>
                 </plugins>
             </build>
+        </profile>
+        <profile>
+            <id>ci-selenium</id>
+            <properties>
+                <ui.headless>true</ui.headless>
+            </properties>
         </profile>
     </profiles>
 </project>

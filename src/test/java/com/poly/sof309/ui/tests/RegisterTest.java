@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("regression")
 class RegisterTest extends ChromeUiTest {
     @Tag("smoke")
+    // Ca Selenium gửi hai mật khẩu khác nhau và kiểm tra lỗi xác nhận trên form đăng ký.
     @Test
     void rejectsMismatchedPasswordConfirmation() {
         driver.get(url("/dangky"));

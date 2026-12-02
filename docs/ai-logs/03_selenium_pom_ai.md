@@ -9,7 +9,7 @@ Dùng lại Page Object của tuần 3 để chạy các luồng POB bằng Test
 - `testng.xml` chạy tuần tự và đăng ký `ScreenshotOnFailure`.
 - `TestNgLoginScenarios` dùng `@DataProvider` cho hai vai trò. Khách hàng phải tới `/user/home`, còn tài khoản Shop phải tới `/shop`. Mật khẩu được đọc trong bài test để tránh xuất hiện trong tham số DataProvider của báo cáo.
 - `TestNgProductScenarios` kiểm tra trang quản lý sản phẩm, tạo sản phẩm có tên riêng rồi xóa mềm. `dependsOnMethods` yêu cầu bước tạo đạt trước khi chạy bước xóa.
-- Các ca Smoke được gắn thêm nhãn Regression để chạy lại trong đợt hồi quy. Profile Maven `testng-ui` dùng báo cáo riêng với JUnit.
+- Các ca Smoke được gắn thêm nhãn Regression để chạy lại trong đợt hồi quy. Profile Maven `selenium-ui` (tên trước đây là `testng-ui`) dùng báo cáo riêng với JUnit.
 - Listener dùng `TakesScreenshot` để lưu PNG vào `screenshots/` khi Chrome còn mở. Tên ảnh chứa tên lớp và tên phương thức để tra ngược ca thất bại.
 
 ## Kết quả ngày 01/12/2026

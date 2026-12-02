@@ -63,8 +63,10 @@ mvn test '-Dgroups=regression' '-Dui.enabled=true' '-Dui.baseUrl=http://localhos
 Khởi động Tomcat local và dùng CSDL có dữ liệu mẫu. Profile đọc `testng.xml` để chạy các ca giao diện của tuần 4.
 
 ```powershell
-mvn -Ptestng-ui test '-Dui.baseUrl=http://localhost:8080' '-Dui.headless=true'
+mvn -Pselenium-ui test '-Dui.baseUrl=http://localhost:8080'
 ```
+
+Trong IntelliJ, chọn **Maven → Profiles → selenium-ui** rồi chạy **Lifecycle → test**. Trên CI, chạy cùng hai profile bằng `-Pselenium-ui,ci-selenium` để bật Headless.
 
 Thêm `'-Dgroups=smoke'` để chỉ chạy nhóm Smoke. Nhóm `regression` chạy cả các luồng Smoke.
 

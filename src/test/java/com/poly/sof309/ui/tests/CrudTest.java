@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("regression")
 class CrudTest extends ChromeUiTest {
     @Tag("smoke")
+    // Ca Selenium đăng nhập bằng tài khoản cửa hàng, tạo rồi xóa sản phẩm kiểm thử.
     @Test
     void createsAndRemovesProduct() {
         driver.get(url("/dangnhap"));
